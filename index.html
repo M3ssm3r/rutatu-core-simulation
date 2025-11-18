@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUTATU // Dealer Portal Simulation</title>
+    <style>
+        :root {
+            --bg-dark: #111827; --bg-panel: #1F2937; --bg-input: #374151;
+            --border-color: #4B5563; --text-main: #F9FAFB; --text-secondary: #9CA3AF;
+            --accent-blue: #3B82F6; --accent-green: #10B981; --accent-yellow: #F59E0B;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark); color: var(--text-main); font-size: 16px;
+        }
+        .app-container { display: flex; height: 100vh; }
+        .sidebar {
+            width: 250px; background-color: var(--bg-panel); padding: 1.5rem;
+            border-right: 1px solid var(--border-color); display: flex; flex-direction: column;
+        }
+        .sidebar-header h2 { margin: 0; color: var(--accent-blue); }
+        .sidebar-nav { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .nav-item {
+            padding: 0.75rem 1rem; border-radius: 6px; cursor: pointer;
+            transition: background-color 0.2s, color 0.2s; color: var(--text-secondary);
+        }
+        .nav-item:hover, .nav-item.active { background-color: var(--bg-input); color: var(--text-main); }
+        .main-content { flex-grow: 1; padding: 2rem; overflow-y: auto; }
+        .page { display: none; animation: fadeIn 0.5s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-top: 0; }
+        .card { background-color: var(--bg-panel); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 0.5rem; font-size: 0.9em; color: var(--text-secondary); }
+        input, select, textarea {
+            padding: 0.75rem; background-color: var(--bg-input); border: 1px solid var(--border-color);
+            color: var(--text-main); border-radius: 4px; font-size: 1rem;
+        }
+        button {
+            padding: 0.75rem 1.5rem; background-color: var(--accent-blue); color: var(--text-main);
+            border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer;
+        }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-secondary); font-size: 0.9em; }
+        .status { padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
+        .status-ORDERED { background-color: #4B5563; color: #F9FAFB; }
+        .status-PAID { background-color: #059669; color: #D1FAE5; }
+        .status-PRODUCTION { background-color: #0284C7; color: #E0F2FE; }
+        .status-DELIVERY { background-color: #EA580C; color: #FFEDD5; }
+        .status-ARCHIVED { background-color: #374151; color: #9CA3AF; }
+        #auth-page { max-width: 400px; margin: 10rem auto; }
+    </style>
+</head>
+<body>
+    <div id="auth-page" class="page active">
+        <div class="card">
+            <h1>RUTATU Dealer Login</h1>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" value="dealer@rutatu.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" value="password">
+            </div>
+            <button id="login-button">Login</button>
+        </div>
+    </div>
+
+    <div id="app-container" class="app-container" style="display: none;">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>RUTATU</h2>
+                <p style="font-size: 0.8em; color: var(--text-secondary);">Dealer Portal</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-page="dashboard">Dashboard</div>
+                <div class="nav-item" data-page="calculator">New Calculation</div>
+                <div class="nav-item" data-page="orders">Order History</div>
+                <div class="nav-item" data-page="loyalty">Loyalty Program</div>
+                <div class="nav-item" data-page="profile">Profile</div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="dashboard-page" class="page active">
+                <h1>Dashboard</h1>
+                <div class="card">
+                    <h2>Welcome, Dealer!</h2>
+                    <p>This is a functional simulation of the RUTATU dealer portal. Use the navigation on the left to explore different sections.</p>
+                </div>
+            </div>
+
+            <div id="calculator-page" class="page">
+                <h1>New Calculation</h1>
+                <div class="card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="product-type">Product Type</label>
+                            <select id="product-type"><option value="1.2">Type A (k=1.2)</option><option value="1.5">Type B (k=1.5)</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="material">Material</label>
+                            <select id="material"><option value="1000">Steel (1000)</option><option value="1500">Aluminum (1500)</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" value="10">
+                        </div>
+                    </div>
+                    <div style="text-align: right; margin-top: 2rem;">
+                        <span style="color: var(--text-secondary); margin-right: 1rem;">Total Cost:</span>
+                        <span id="total-cost" style="font-size: 2rem; font-weight: bold; color: var(--accent-green);">€ 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="orders-page" class="page">
+                <h1>Order History</h1>
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="orders-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loyalty-page" class="page">
+                <h1>Loyalty Program</h1>
+                <div class="card">
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div>
+                            <p style="color: var(--text-secondary);">Your Level:</p>
+                            <p id="loyalty-level" style="font-size: 2rem; font-weight: bold; color: var(--accent-yellow); margin: 0;">Silver</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-secondary);">Your Points:</p>
+                            <p id="loyalty-points" style="font-size: 2rem; font-weight: bold; color: var(--accent-yellow); margin: 0;">1,250</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile-page" class="page">
+                <h1>Dealer Profile</h1>
+                <div class="card">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Company Name</label><input type="text" value="Auto Parts GmbH" readonly></div>
+                        <div class="form-group"><label>Contact Person</label><input type="text" value="Hans Zimmer" readonly></div>
+                        <div class="form-group"><label>E-mail</label><input type="email" value="dealer@rutatu.com" readonly></div>
+                        <div class="form-group"><label>Phone</label><input type="text" value="+49 123 456789" readonly></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- FAKE BACKEND & DATA ---
+        const DB = {
+            user: {
+                name: "Hans Zimmer",
+                company: "Auto Parts GmbH",
+                email: "dealer@rutatu.com",
+                phone: "+49 123 456789",
+                loyalty: { level: 'Silver', points: 1250, discount: 0.9 }
+            },
+            orders: [
+                { id: 1023, date: '2025-11-10', amount: 18000.00, status: 'ARCHIVED' },
+                { id: 1024, date: '2025-11-12', amount: 22500.00, status: 'DELIVERY' },
+                { id: 1025, date: '2025-11-15', amount: 13500.00, status: 'PRODUCTION' },
+            ]
+        };
+
+        // --- CORE APPLICATION LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const authPage = document.getElementById('auth-page');
+            const appContainer = document.getElementById('app-container');
+            const loginButton = document.getElementById('login-button');
+            const navItems = document.querySelectorAll('.nav-item');
+            const pages = document.querySelectorAll('.main-content .page');
+
+            // --- AUTHENTICATION ---
+            loginButton.addEventListener('click', () => {
+                authPage.style.display = 'none';
+                appContainer.style.display = 'flex';
+                initApp();
+            });
+
+            // --- NAVIGATION ---
+            function navigateTo(pageId) {
+                pages.forEach(p => p.classList.remove('active'));
+                document.getElementById(`${pageId}-page`).classList.add('active');
+                navItems.forEach(n => n.classList.remove('active'));
+                document.querySelector(`.nav-item[data-page="${pageId}"]`).classList.add('active');
+            }
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => navigateTo(item.dataset.page));
+            });
+
+            // --- INITIALIZATION ---
+            function initApp() {
+                // Calculator
+                const calcInputs = document.querySelectorAll('#calculator-page select, #calculator-page input');
+                const totalCostEl = document.getElementById('total-cost');
+                function calculateCost() {
+                    const productK = parseFloat(document.getElementById('product-type').value);
+                    const materialBase = parseFloat(document.getElementById('material').value);
+                    const quantity = parseInt(document.getElementById('quantity').value) || 0;
+                    const finalCost = (materialBase * productK) * quantity * DB.user.loyalty.discount;
+                    totalCostEl.textContent = `€ ${finalCost.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                }
+                calcInputs.forEach(input => input.addEventListener('input', calculateCost));
+                calculateCost();
+
+                // Order History
+                const ordersTableBody = document.getElementById('orders-table-body');
+                DB.orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${order.id}</td>
+                        <td>${order.date}</td>
+                        <td>€ ${order.amount.toLocaleString('de-DE')}</td>
+                        <td><span class="status status-${order.status}">${order.status}</span></td>
+                    `;
+                    ordersTableBody.appendChild(row);
+                });
+
+                // Loyalty
+                document.getElementById('loyalty-level').textContent = DB.user.loyalty.level;
+                document.getElementById('loyalty-points').textContent = DB.user.loyalty.points.toLocaleString('de-DE');
+            }
+        });
+    </script>
+</body>
+</html>
